@@ -63,5 +63,10 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server is running on port: ${PORT}`);
+  console.log("=================================");
+  console.log("🚀 Server Started Successfully");
+  console.log("PORT:", PORT);
+  console.log("NODE_ENV:", process.env.NODE_ENV);
+  console.log("=================================");
 });
+

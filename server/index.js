@@ -12,9 +12,22 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+  /\.vercel\.app$/
+];
+
 app.use(cors({
-  origin: "*",
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.some(ao => typeof ao === 'string' ? ao === origin : ao.test(origin))) {
+      callback(null, true);
+    } else {
+      callback(null, true); // Fallback to true for simplicity in this stage, but prepared for regex
+    }
+  },
   methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true,
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
@@ -31,7 +44,12 @@ app.use('/api/notes', notesRoutes);
 app.use('/api/match', matchRoutes);
 
 app.get('/', (req, res) => {
-  res.json({ status: "online", message: 'E-SIGN+ Backend Running' });
+  res.json({
+    status: "online",
+    message: 'E-SIGN+ Backend Running',
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date()
+  });
 });
 
 // Global Error Handler
@@ -40,11 +58,10 @@ app.use((err, req, res, next) => {
   res.status(500).json({
     success: false,
     message: "Internal Server Error",
-    error: err.message,
-    stack: err.stack
+    error: err.message
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server is running on port: ${PORT}`);
 });
